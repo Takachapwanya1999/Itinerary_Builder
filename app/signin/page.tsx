@@ -1,5 +1,6 @@
 "use client";
 
+import {TravelImage} from "@/components/travel-image";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -40,7 +41,7 @@ export default function SignInPage() {
     <main className="min-h-[100svh] bg-[#f1efeb] p-0 lg:grid lg:place-items-center lg:p-5 xl:p-7">
       <div className="mx-auto flex min-h-[100svh] w-full max-w-[1600px] flex-col overflow-hidden bg-white shadow-[0_24px_80px_rgba(27,34,48,0.12)] lg:min-h-[calc(100svh-40px)] lg:flex-row lg:rounded-[22px] xl:min-h-[calc(100svh-56px)]">
         <section className="relative flex min-h-[470px] flex-col justify-between overflow-hidden bg-[#101a2d] px-6 py-6 text-white sm:min-h-[520px] sm:px-9 sm:py-8 lg:min-h-0 lg:w-[52%] lg:px-11 lg:py-9 xl:px-14 xl:py-11">
-          <img
+          <TravelImage priority
             src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1600&q=90"
             alt=""
             className="absolute inset-0 h-full w-full object-cover opacity-[0.52]"

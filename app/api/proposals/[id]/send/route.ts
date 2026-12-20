@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireStaff } from "@/lib/auth";
 import { sendTransactionalEmail } from "@/lib/email";
-import { getProposal, updateProposalStatus } from "@/lib/store";
+import { getProposal, revise } from "@/lib/store";
 
+import { canPublish } from "@/lib/proposals";
 export const runtime = "nodejs";
 
 function escapeHtml(value: string) {
@@ -26,14 +27,34 @@ export async function POST(
   if ("response" in auth) return auth.response;
   const { id } = await params;
   const proposal = await getProposal(id);
-  if (!proposal) return NextResponse.json({ error: "Proposal not found." }, { status: 404 });
-  if (proposal.status === "Approved") {
-    return NextResponse.json({ error: "An approved proposal cannot be sent again." }, { status: 409 });
-  }
-
+  if (!proposal)
+    return NextResponse.json({ error: "Proposal not found." }, { status: 404 });
+  const body = await request.json().catch(() => null);
+  if (!canPublish(proposal) || body?.revision !== (proposal.revision ?? 0))
+    return NextResponse.json(
+      {
+        error:
+          "Check the revision, price, itinerary and expiry before sending.",
+      },
+      { status: 409 },
+    );
+  if (
+    !process.env.RESEND_API_KEY ||
+    !process.env.RESEND_FROM_EMAIL ||
+    !process.env.NEXT_PUBLIC_SITE_URL
+  )
+    return NextResponse.json(
+      { error: "Email is not configured. Use Publish link to share manually." },
+      { status: 503 },
+    );
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
-  const proposalUrl = new URL(`/itinerary/${encodeURIComponent(id)}`, siteUrl).toString();
-  const destinations = proposal.destinations.map((destination) => destination.name).join(", ");
+  const proposalUrl = new URL(
+    `/itinerary/${encodeURIComponent(id)}`,
+    siteUrl,
+  ).toString();
+  const destinations = proposal.destinations
+    .map((destination) => destination.name)
+    .join(", ");
   const clientName = escapeHtml(proposal.clientName);
   const destinationList = escapeHtml(destinations);
   const safeUrl = escapeHtml(proposalUrl);
@@ -48,15 +69,21 @@ export async function POST(
   } catch (reason) {
     console.error("Proposal email delivery failed.", reason);
     return NextResponse.json(
-      { error: reason instanceof Error ? reason.message : "Unable to deliver proposal email." },
+      { error: "Unable to deliver proposal email. Check email settings." },
       { status: 502 },
     );
   }
 
-  const sentProposal = await updateProposalStatus(id, "Sent");
+  const sentProposal =
+    proposal.status === "Sent"
+      ? proposal
+      : await revise(proposal, { status: "Sent", clientFeedback: undefined });
   if (!sentProposal) {
     return NextResponse.json(
-      { error: "The email was sent, but the proposal status could not be updated." },
+      {
+        error:
+          "The email was sent, but the proposal status could not be updated.",
+      },
       { status: 500 },
     );
   }

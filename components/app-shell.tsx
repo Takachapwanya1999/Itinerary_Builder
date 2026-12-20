@@ -25,6 +25,7 @@ const links = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/proposals", label: "Proposals", icon: FileText },
   { href: "/builder", label: "Itinerary builder", icon: Sparkles },
+  { href: "/agency", label:"Agency desk", icon:Users },
   { href: "/admin/destinations", label: "Destinations", icon: MapPin },
   { href: "/account", label: "My account", icon: Settings },
 ];
@@ -65,6 +66,7 @@ export function AppShell({
     try {
       const response = await fetch("/api/auth/logout", { method: "POST" });
       if (!response.ok) throw new Error("Unable to sign out. Please try again.");
+      Object.keys(sessionStorage).filter(k=>k.startsWith("rusetat-")).forEach(k=>sessionStorage.removeItem(k));
       router.replace("/signin");
       router.refresh();
     } catch (reason) {
@@ -87,7 +89,7 @@ export function AppShell({
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[252px] flex-col bg-[#101a2d] text-white transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex overflow-y-auto w-[252px] flex-col bg-[#101a2d] text-white transition-transform duration-200 lg:translate-x-0 ${
           menuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -106,7 +108,7 @@ export function AppShell({
         </Link>
 
         <div className="px-4 pt-7">
-          <div className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <div className="mb-3 px-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-slate-500">
             Workspace
           </div>
           <nav className="space-y-1">
@@ -123,16 +125,11 @@ export function AppShell({
                   className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] transition ${
                     active
                       ? "bg-white/10 font-medium text-white"
-                      : "text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                      : "text-slate-500 hover:bg-white/[0.06] hover:text-white"
                   }`}
                 >
                   <Icon size={17} strokeWidth={1.8} />
                   {label}
-                  {label === "Itinerary builder" && (
-                    <span className="ml-auto rounded-full bg-[#d97706] px-2 py-0.5 text-[9px] font-semibold tracking-wide text-white">
-                      NEW
-                    </span>
-                  )}
                 </Link>
               );
             })}
@@ -141,26 +138,26 @@ export function AppShell({
 
         <div className="mt-auto p-4">
           <div className="rounded-xl border border-white/10 bg-white/[0.045] p-4">
-            <div className="mb-2 flex items-center gap-2 text-[11px] font-medium text-[#e5b47a]">
+            <div className="mb-2 flex items-center gap-2 text-[13px] font-medium text-[#e5b47a]">
               <Sparkles size={14} /> A little inspiration
             </div>
-            <p className="text-[11px] leading-[1.65] text-slate-400">
+            <p className="text-[13px] leading-[1.65] text-slate-500">
               Thoughtful journeys begin with the details that matter.
             </p>
             <Link
               href="/builder"
-              className="mt-4 flex items-center gap-1 text-[11px] font-medium text-white hover:text-[#e5b47a]"
+              className="mt-4 flex items-center gap-1 text-[13px] font-medium text-white hover:text-[#e5b47a]"
             >
               Create a proposal <ArrowUpRight size={13} />
             </Link>
           </div>
           <div className="mt-4 flex items-center gap-3 border-t border-white/10 px-2 pt-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e6d4bb] text-[11px] font-semibold text-[#38291b]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e6d4bb] text-[13px] font-semibold text-[#38291b]">
               {user?.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "RT"}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[11px] font-medium">{user?.name ?? "Rusetat team"}</div>
-              <div className="mt-0.5 truncate text-[10px] text-slate-500">{user?.email ?? "Staff workspace"}</div>
+              <div className="truncate text-[13px] font-medium">{user?.name ?? "Rusetat team"}</div>
+              <div className="mt-0.5 truncate text-[12px] text-slate-500">{user?.email ?? "Staff workspace"}</div>
             </div>
             <button onClick={signOut} title="Sign out" aria-label="Sign out" className="rounded-md p-1.5 text-slate-500 hover:bg-white/10 hover:text-white">
               <LogOut size={14} />
@@ -187,7 +184,7 @@ export function AppShell({
                 router.push(query ? `/proposals?q=${encodeURIComponent(query)}` : "/proposals");
               }}
             >
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input
                 value={globalSearch}
                 onChange={(event) => setGlobalSearch(event.target.value)}
@@ -196,15 +193,15 @@ export function AppShell({
                 className="h-9 w-56 rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-[12px] outline-none transition focus:border-[#d97706] focus:bg-white"
               />
             </form>
-            <div className="text-[11px] text-slate-400 sm:hidden">Rusetat workspace</div>
+            <div className="text-[13px] text-slate-500 sm:hidden">Rusetat workspace</div>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden text-[11px] text-slate-500 md:block">
+            <span className="hidden text-[13px] text-slate-500 md:block">
               Rusetat Migration &amp; Travel International
             </span>
             <Link
               href="/builder"
-              className="flex h-9 items-center gap-2 rounded-lg bg-[#101a2d] px-3.5 text-[11px] font-medium text-white transition hover:bg-[#243551]"
+              className="flex h-9 items-center gap-2 rounded-lg bg-[#101a2d] px-3.5 text-[13px] font-medium text-white transition hover:bg-[#243551]"
             >
               <Plus size={14} /> <span className="hidden sm:inline">New proposal</span>
               <span className="sm:hidden">New</span>
@@ -213,10 +210,10 @@ export function AppShell({
         </header>
 
         <main className="mx-auto max-w-[1390px] px-5 py-8 md:px-9 md:py-10">
-          {authError && <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[10px] text-red-700">{authError}</div>}
+          {authError && <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[12px] text-red-700">{authError}</div>}
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.17em] text-[#a66a2c]">
+              <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.17em] text-[#a66a2c]">
                 <span className="h-px w-5 bg-[#d97706]" />
                 Rusetat workspace
               </div>

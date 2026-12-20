@@ -18,6 +18,19 @@ export interface Destination {
 
 export interface Proposal {
   id: string;
+  revision?: number;
+  expiresOn?: string;
+  supplierCost?: number;
+  details?: Record<string, string>;
+  booking?: {
+    createdAt: string;
+    payments: {
+      amount: number;
+      reference: string;
+      date: string;
+      recordedBy: string;
+    }[];
+  };
   clientName: string;
   clientEmail: string;
   clientPhone?: string;
@@ -45,7 +58,7 @@ export interface Proposal {
 
 export type PublicProposal = Omit<
   Proposal,
-  "clientEmail" | "clientPhone" | "budget"
+  "clientEmail" | "clientPhone" | "budget" | "supplierCost" | "booking"
 >;
 
 export interface Store {

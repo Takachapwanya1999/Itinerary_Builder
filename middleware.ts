@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 
-const publicPaths = ["/signin", "/setup", "/forgot-password", "/reset-password"];
+const publicPaths = [
+  "/signin",
+  "/setup",
+  "/forgot-password",
+  "/reset-password",
+];
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -14,8 +19,14 @@ export async function middleware(request: NextRequest) {
     pathname === "/api/auth/password-reset";
   const isPublicCatalogPath =
     pathname === "/destinations" || pathname.startsWith("/destinations/");
+  if (/^\/itinerary\/[^/]+\/?$/.test(pathname)) {
+    const response = NextResponse.next();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    response.headers.set("Referrer-Policy", "no-referrer");
+    return response;
+  }
   const isPublicProposalApi =
-    /^\/api\/proposals\/[^/]+$/.test(pathname) &&
+    /^\/api\/proposals\/[^/]+(?:\/pdf)?$/.test(pathname) &&
     (request.method === "GET" || request.method === "PATCH");
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const claims = token ? await verifySessionToken(token) : undefined;
@@ -24,13 +35,21 @@ export async function middleware(request: NextRequest) {
     if (claims) return NextResponse.redirect(new URL("/", request.url));
     return NextResponse.next();
   }
-  if (isAuthApi || isPublicProposalApi || isPublicCatalogPath || pathname === "/api/inquiries") {
+  if (
+    isAuthApi ||
+    isPublicProposalApi ||
+    isPublicCatalogPath ||
+    pathname === "/api/inquiries"
+  ) {
     return NextResponse.next();
   }
 
   if (!claims) {
     if (pathname.startsWith("/api/")) {
-      return NextResponse.json({ error: "Please sign in to continue." }, { status: 401 });
+      return NextResponse.json(
+        { error: "Please sign in to continue." },
+        { status: 401 },
+      );
     }
     const signIn = new URL("/signin", request.url);
     signIn.searchParams.set("next", `${pathname}${search}`);
@@ -42,7 +61,10 @@ export async function middleware(request: NextRequest) {
     claims.role !== "admin"
   ) {
     if (pathname.startsWith("/api/")) {
-      return NextResponse.json({ error: "Admin access is required." }, { status: 403 });
+      return NextResponse.json(
+        { error: "Admin access is required." },
+        { status: 403 },
+      );
     }
     return NextResponse.redirect(new URL("/", request.url));
   }
@@ -51,5 +73,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|rusetat-logo.png|great-zimbabwe.png).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|rusetat-logo.png|great-zimbabwe.png).*)",
+  ],
 };

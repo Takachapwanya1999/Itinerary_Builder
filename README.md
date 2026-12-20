@@ -33,6 +33,19 @@ proposals, send them to clients, and update account details from the workspace.
 Password reset links expire after 30 minutes and can be requested once per minute
 per account.
 
+## Agency workflow
+
+Use the Next.js workspace for day-to-day operations. The optional Express service has separate accounts and storage. No Express process is required for proposals, PDF downloads, invoices or payments.
+
+- In **Agency desk**, review inquiries and create a proposal from a contact. Inquiries are saved even if email alerts fail. Supplier contacts and dated reminders are internal. Check Reminders for outstanding quotes.
+- In the builder, choose a currency before entering prices. Changing currency relabels amounts without conversion. Supplier cost is the total cost for the party. For new quotes the browser can recover a local draft in the same tab. Save explicitly before closing the tab.
+- Save a draft, then preview it in Proposals. Set a positive total and add an itinerary before publishing. **Publish link** makes the proposal available without sending an email. Open it to copy the link or initiate WhatsApp sharing. Anyone with the link can respond while it is sent and unexpired. Expiry dates end at midnight UTC after the selected day.
+- Withdraw a sent offer before editing. A change request can be edited directly. Reusing an existing proposal preserves its URL, so always duplicate for a different recipient. Approved and declined proposals are locked. Staff can inspect previous revisions.
+- Confirm an approved proposal in **Agency desk → Bookings**. Record payments already received with unique references. This ledger does not charge cards or reserve inventory. Invoice downloads are staff-only. Review totals per currency under Reports.
+- All active staff share the agency workspace, including cost and payment data. Review access before inviting consultants. Keep identity documents and card data out of notes.
+- New tables are created automatically on the first database request. Back up the database before rolling out. Configure the email settings and test with an internal recipient before sending client links. On Windows with a managed certificate chain, Node 22.17 can use the OS trust store with `node --use-system-ca --env-file=.env.local scripts/check-database.mjs`.
+- Run `npm test`, `npm run lint`, `npm run build` and `npm run api:build` to verify changes.
+
 ## Standalone Express API
 
 This repository also contains a separate Express + TypeScript + MongoDB API in

@@ -1,5 +1,6 @@
 "use client";
 
+import {TravelImage} from "@/components/travel-image";
 import {
   ArrowUpRight,
   Check,
@@ -205,7 +206,7 @@ export default function DestinationsPage() {
           {filtered.map((destination) => (
             <article key={destination.id} className="group overflow-hidden rounded-xl border border-slate-200/80 bg-white transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="relative h-[172px] overflow-hidden">
-                <img src={destination.heroImage} alt={destination.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                <TravelImage src={destination.heroImage} alt={destination.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/5" />
                 <div className="absolute bottom-4 left-4 text-white">
                   <div className="serif text-[23px]">{destination.name}</div>

@@ -69,7 +69,8 @@ const initialDestinations: Destination[] = [
     heroImage:
       "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1400&q=85",
     gallery: [],
-    summary: "A front-row seat to one of the world's most spectacular natural wonders.",
+    summary:
+      "A front-row seat to one of the world's most spectacular natural wonders.",
     highlights: [
       "Guided rainforest and falls walk",
       "Sunset Zambezi River cruise",
@@ -115,7 +116,8 @@ const initialDestinations: Destination[] = [
     heroImage:
       "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1400&q=85",
     gallery: [],
-    summary: "Island days, Indian Ocean blues and the storied lanes of Stone Town.",
+    summary:
+      "Island days, Indian Ocean blues and the storied lanes of Stone Town.",
     highlights: [
       "Stone Town heritage walk",
       "Spice farm experience",
@@ -148,7 +150,8 @@ const initialDestinations: Destination[] = [
       {
         name: "Zuri Zanzibar",
         rating: 5,
-        description: "Thoughtful bungalow living on a pristine north-coast beach.",
+        description:
+          "Thoughtful bungalow living on a pristine north-coast beach.",
         image:
           "https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=700&q=80",
       },
@@ -194,8 +197,7 @@ const initialDestinations: Destination[] = [
       {
         day: 3,
         title: "Leisure & Departure",
-        description:
-          "Enjoy a leisurely breakfast before your onward transfer.",
+        description: "Enjoy a leisurely breakfast before your onward transfer.",
       },
     ],
     accommodations: [],
@@ -271,8 +273,7 @@ const initialDestinations: Destination[] = [
       {
         day: 3,
         title: "Leisure & Onward Travel",
-        description:
-          "Enjoy a relaxed morning before continuing your journey.",
+        description: "Enjoy a relaxed morning before continuing your journey.",
       },
     ],
     accommodations: [],
@@ -343,7 +344,9 @@ async function readLocalStore(): Promise<Store | undefined> {
 function getDatabase() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
-    throw new Error("DATABASE_URL is not configured. Add it to your local environment.");
+    throw new Error(
+      "DATABASE_URL is not configured. Add it to your local environment.",
+    );
   }
   return neon(connectionString);
 }
@@ -358,7 +361,12 @@ async function initializeDatabase(): Promise<void> {
     )
   `,
     sql`
-    CREATE TABLE IF NOT EXISTS proposals (
+    CREATE TABLE IF NOT EXISTS proposal_history (
+      id TEXT NOT NULL, revision INTEGER NOT NULL, data JSONB NOT NULL,
+      archived_at TIMESTAMPTZ DEFAULT now(), PRIMARY KEY(id,revision)
+    )`,
+    sql`CREATE TABLE IF NOT EXISTS agency_records (id TEXT PRIMARY KEY, kind TEXT NOT NULL, data JSONB NOT NULL, created_at TIMESTAMPTZ DEFAULT now())`,
+    sql`CREATE TABLE IF NOT EXISTS proposals (
       id TEXT PRIMARY KEY,
       data JSONB NOT NULL,
       created_at TIMESTAMPTZ NOT NULL
@@ -421,12 +429,11 @@ async function initializeDatabase(): Promise<void> {
   if (migration.length === 0) {
     const localStore = await readLocalStore();
     const existing = await sql`SELECT id FROM destinations LIMIT 1`;
-    const destinations =
-      localStore?.destinations.length
-        ? localStore.destinations
-        : existing.length === 0
-          ? initialDestinations
-          : [];
+    const destinations = localStore?.destinations.length
+      ? localStore.destinations
+      : existing.length === 0
+        ? initialDestinations
+        : [];
 
     for (const destination of destinations) {
       await sql`
@@ -504,7 +511,8 @@ async function ensureDatabase(): Promise<void> {
 
 const getCachedDestinations = unstable_cache(
   async (): Promise<Destination[]> => {
-    const rows = await getDatabase()`SELECT data FROM destinations ORDER BY data->>'name'`;
+    const rows =
+      await getDatabase()`SELECT data FROM destinations ORDER BY data->>'name'`;
     return rows.map((row) => row.data as Destination);
   },
   ["destinations"],
@@ -516,7 +524,9 @@ export async function getDestinations(): Promise<Destination[]> {
   return getCachedDestinations();
 }
 
-export async function saveDestination(input: Omit<Destination, "id"> & { id?: string }) {
+export async function saveDestination(
+  input: Omit<Destination, "id"> & { id?: string },
+) {
   await ensureDatabase();
   const id = input.id || randomUUID();
   const destination: Destination = { ...input, id };
@@ -540,20 +550,25 @@ export async function deleteDestination(id: string): Promise<boolean> {
 
 export async function getProposals(): Promise<Proposal[]> {
   await ensureDatabase();
-  const rows = await getDatabase()`SELECT data FROM proposals ORDER BY created_at DESC`;
+  const rows =
+    await getDatabase()`SELECT data || jsonb_build_object('id',id) AS data FROM proposals ORDER BY created_at DESC`;
   return rows.map((row) => row.data as Proposal);
 }
 
 export async function getProposal(id: string): Promise<Proposal | undefined> {
   await ensureDatabase();
-  const rows = await getDatabase()`SELECT data FROM proposals WHERE id = ${id} LIMIT 1`;
+  const rows =
+    await getDatabase()`SELECT data || jsonb_build_object('id',id) AS data FROM proposals WHERE id = ${id} LIMIT 1`;
   return rows.length ? (rows[0].data as Proposal) : undefined;
 }
 
-export async function saveProposal(proposal: Omit<Proposal, "id" | "createdAt">) {
+export async function saveProposal(
+  proposal: Omit<Proposal, "id" | "createdAt">,
+) {
   await ensureDatabase();
   const saved: Proposal = {
     ...proposal,
+    revision: 0,
     id: randomUUID(),
     createdAt: new Date().toISOString(),
   };
@@ -564,63 +579,53 @@ export async function saveProposal(proposal: Omit<Proposal, "id" | "createdAt">)
   return saved;
 }
 
-export async function replaceProposal(
-  id: string,
-  proposal: Omit<Proposal, "id" | "createdAt">,
-): Promise<Proposal | undefined> {
+// Compare both revision and status under the same row lock. Snapshot the old
+// document only when the write succeeds, including legacy rows without an ID.
+export async function revise(previous: Proposal, changes: Partial<Proposal>) {
   await ensureDatabase();
+  const revision = previous.revision ?? 0;
+  const next = {
+    ...previous,
+    ...changes,
+    id: previous.id,
+    createdAt: previous.createdAt,
+    revision: revision + 1,
+  };
   const rows = await getDatabase()`
-    UPDATE proposals
-    SET data =
-      ${JSON.stringify(proposal)}::jsonb
-      || jsonb_build_object('createdAt', data->'createdAt')
-      || CASE
-        WHEN data ? 'clientFeedback' THEN jsonb_build_object('clientFeedback', data->'clientFeedback')
-        ELSE '{}'::jsonb
-      END
-    WHERE id = ${id}
-    RETURNING data
-  `;
-  return rows.length ? (rows[0].data as Proposal) : undefined;
+ WITH prior AS (
+ SELECT id,data FROM proposals WHERE id=${previous.id}
+ AND COALESCE((data->>'revision')::int,0)=${revision}
+ AND data->>'status'=${previous.status} FOR UPDATE
+ ), saved AS (
+ UPDATE proposals p SET data=${JSON.stringify(next)}::jsonb
+ FROM prior WHERE p.id=prior.id RETURNING p.id,prior.data
+ )
+ INSERT INTO proposal_history(id,revision,data)
+ SELECT id,${revision},data || jsonb_build_object('id',id) FROM saved RETURNING id`;
+  return rows.length ? next : undefined;
 }
-
-export async function duplicateProposal(id: string): Promise<Proposal | undefined> {
-  const existing = await getProposal(id);
-  if (!existing) return undefined;
-  const { id: _id, createdAt: _createdAt, clientFeedback: _clientFeedback, ...proposal } = existing;
-  return saveProposal({ ...proposal, status: "Draft" });
-}
-
-export async function deleteProposal(id: string): Promise<boolean> {
+export async function history(id: string) {
   await ensureDatabase();
-  const rows = await getDatabase()`DELETE FROM proposals WHERE id = ${id} RETURNING id`;
-  return rows.length > 0;
+  const rows =
+    await getDatabase()`SELECT data,archived_at FROM proposal_history WHERE id=${id} ORDER BY revision DESC`;
+  return rows;
 }
-
-export async function updateProposalStatus(
-  id: string,
-  status: Proposal["status"],
-  clientFeedback?: string,
-): Promise<Proposal | undefined> {
+export async function deleteProposal(id: string, revision: number) {
   await ensureDatabase();
-  const rows = clientFeedback === undefined
-    ? await getDatabase()`
-        UPDATE proposals
-        SET data = jsonb_set(data, '{status}', to_jsonb(${status}::text))
-        WHERE id = ${id}
-        RETURNING data
-      `
-    : await getDatabase()`
-        UPDATE proposals
-        SET data = jsonb_set(
-          jsonb_set(data, '{status}', to_jsonb(${status}::text)),
-          '{clientFeedback}',
-          to_jsonb(${clientFeedback}::text)
-        )
-        WHERE id = ${id}
-        RETURNING data
-      `;
-  return rows.length ? (rows[0].data as Proposal) : undefined;
+  const rows = await getDatabase()`WITH removed AS (
+ DELETE FROM proposals WHERE id=${id} AND data->>'status'='Draft'
+ AND COALESCE((data->>'revision')::int,0)=${revision} RETURNING id
+ ), cleared AS (DELETE FROM proposal_history WHERE id IN (SELECT id FROM removed))
+ SELECT id FROM removed`;
+  return !!rows.length;
+}
+export async function record(kind: string, data: Record<string, unknown>) {
+  await ensureDatabase();
+  await getDatabase()`INSERT INTO agency_records(id,kind,data) VALUES (${randomUUID()},${kind},${JSON.stringify(data)}::jsonb)`;
+}
+export async function records() {
+  await ensureDatabase();
+  return getDatabase()`SELECT id,kind,data,created_at FROM agency_records ORDER BY created_at DESC`;
 }
 
 interface StaffUserRow {
@@ -654,7 +659,9 @@ export async function getStaffUserForLogin(email: string) {
   return { ...toStaffUser(row), passwordHash: row.password_hash };
 }
 
-export async function getActiveStaffUser(id: string): Promise<StaffUser | undefined> {
+export async function getActiveStaffUser(
+  id: string,
+): Promise<StaffUser | undefined> {
   await ensureDatabase();
   const rows = await getDatabase()`
     SELECT id, email, name, role, is_active, created_at
@@ -719,7 +726,8 @@ export async function updateStaffUserActive(
 
 export async function getStaffUserCount(): Promise<number> {
   await ensureDatabase();
-  const rows = await getDatabase()`SELECT COUNT(*)::int AS count FROM staff_users`;
+  const rows =
+    await getDatabase()`SELECT COUNT(*)::int AS count FROM staff_users`;
   return rows[0].count as number;
 }
 

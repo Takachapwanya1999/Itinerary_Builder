@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   }
-  if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL) {
+  if (!process.env.NEXT_PUBLIC_SITE_URL || !process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL) {
     return NextResponse.json(
       { error: "Password recovery is not configured yet. Please contact your administrator." },
       { status: 503 },

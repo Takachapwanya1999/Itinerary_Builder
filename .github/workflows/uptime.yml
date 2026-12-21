@@ -1,0 +1,39 @@
+name: Chap Travel public availability
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/uptime.yml"]
+
+permissions: {}
+concurrency:
+  group: chap-travel-public-health
+  cancel-in-progress: false
+
+jobs:
+  availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check the public sign-in page, database and HTTPS redirect
+        shell: bash
+        run: |
+          set -euo pipefail
+          site=travel.chaptech.tech
+          probe() {
+            local code
+            code=$(curl -sS --max-time 15 -o "$RUNNER_TEMP/health.json" -w '%{http_code}' "https://$site/api/health") || return 1
+            [[ $code == 200 ]] || return 1
+            jq -e '.status=="ok"' "$RUNNER_TEMP/health.json" >/dev/null || return 1
+            curl -fsS --max-time 15 "https://$site/signin" -o "$RUNNER_TEMP/signin" || return 1
+            grep -q "Rusetat" "$RUNNER_TEMP/signin" || return 1
+            [[ $(curl -sS --max-time 10 -o /dev/null -w '%{redirect_url}' "http://$site/") == "https://$site/" ]]
+          }
+          for attempt in 1 2 3; do
+            if probe; then echo "Public checks passed"; exit 0; fi
+            if [[ $attempt != 3 ]]; then sleep 10; fi
+          done
+          echo "::error::Chap Travel failed three consecutive availability checks"
+          exit 1

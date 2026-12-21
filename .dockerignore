@@ -12,3 +12,6 @@ data
 *.log
 .aws
 .codex
+
+.github
+ops

@@ -1,3 +1,4 @@
+import {throttle} from "@/lib/throttle";
 import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { sendTransactionalEmail } from "@/lib/email";
@@ -24,17 +25,20 @@ function escapeHtml(value: string) {
 }
 
 export async function POST(request: NextRequest) {
+  const blocked=await throttle(request,24);
+  if(blocked)return blocked;
   const body = (await request.json().catch(() => null)) as
     | { email?: unknown; token?: unknown; password?: unknown }
     | null;
 
   if (typeof body?.token === "string" && typeof body.password === "string") {
-    if (body.password.length < 12 || body.password.length > 200) {
+    if (body.password.length < 12 || bcrypt.truncates(body.password)) {
       return NextResponse.json(
-        { error: "Choose a password with at least 12 characters." },
+        { error: "Choose a password with at least 12 characters and at most 72 UTF-8 bytes." },
         { status: 400 },
       );
     }
+    if(!/^[A-Za-z0-9_-]{43}$/.test(body.token))return NextResponse.json({error:"Invalid reset link."},{status:400});
     const passwordHash = await bcrypt.hash(body.password, 12);
     const updated = await resetStaffPassword(hashToken(body.token), passwordHash);
     return updated

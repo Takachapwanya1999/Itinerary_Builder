@@ -11,7 +11,7 @@ export async function getRequestUser(request: NextRequest): Promise<StaffUser | 
   if (!token) return undefined;
   const claims = await verifySessionToken(token);
   if (!claims) return undefined;
-  const user = await getActiveStaffUser(claims.sub);
+  const user = await getActiveStaffUser(claims.sub,claims.version);
   if (!user || user.role !== claims.role) return undefined;
   return user;
 }

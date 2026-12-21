@@ -10,6 +10,18 @@ const publicPaths = [
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if(pathname==="/api/health" && ["GET","HEAD"].includes(request.method))return NextResponse.next();
+  if(pathname.startsWith("/api/")&&!["GET","HEAD","OPTIONS"].includes(request.method)){
+    const origin=request.headers.get("origin");
+    const host=request.headers.get("host");
+    const configured=process.env.NEXT_PUBLIC_SITE_URL;
+    if(request.headers.get("sec-fetch-site")==="cross-site" ||
+      (origin && (configured ? origin!==new URL(configured).origin : origin!=="https://"+host && origin!=="http://"+host))){
+      return NextResponse.json({error:"Use the application to submit this request."},{status:403});
+    }
+    if(Number(request.headers.get("content-length"))>2097152)
+      return NextResponse.json({error:"Request exceeds 2 MB."},{status:413});
+  }
   const isPublicPath = publicPaths.includes(pathname);
   const isAuthApi =
     pathname === "/api/auth/login" ||
@@ -57,7 +69,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (
-    (pathname === "/admin/team" || pathname.startsWith("/api/admin/team")) &&
+    (pathname.startsWith("/admin/") || pathname.startsWith("/api/admin/team")) &&
     claims.role !== "admin"
   ) {
     if (pathname.startsWith("/api/")) {

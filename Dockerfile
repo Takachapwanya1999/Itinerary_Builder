@@ -5,7 +5,7 @@ COPY package.json package-lock.json ./
 FROM base AS build
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm test && npm run build && npm prune --omit=dev --no-audit --no-fund && rm -rf .next/cache
+RUN npm test && npm run build && npm run test:flow && npm prune --omit=dev --no-audit --no-fund && rm -rf .next/cache
 
 FROM base AS production
 ENV NODE_ENV=production PORT=3000

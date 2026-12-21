@@ -64,6 +64,10 @@ async function manage(request: NextRequest, { params }: Context) {
           .join(". "),
         400,
       );
+    if((p.status==="Changes Requested"||p.revision)&&parsed.data.clientEmail!==p.clientEmail.toLowerCase()){
+      const versions=await history(id);
+      if(p.status!=="Draft" ||versions.some(row=>row.data.status!=="Draft"))return fail("Duplicate a previously shared proposal before changing its recipient.");
+    }
     return commit({
       ...parsed.data,
       expiresOn: parsed.data.expiresOn,

@@ -27,7 +27,7 @@ export default function SignInPage() {
       if (!response.ok) throw new Error(body.error || "Unable to sign in.");
       const requestedPath = new URLSearchParams(window.location.search).get("next");
       const nextPath =
-        requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
+        requestedPath?.startsWith("/") && !requestedPath.startsWith("//") && !/[\\\x00-\x1f]/.test(requestedPath)
           ? requestedPath
           : "/";
       window.location.assign(nextPath);

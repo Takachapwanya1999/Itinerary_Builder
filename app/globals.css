@@ -129,3 +129,14 @@ select {
     font-size: 16px !important;
   }
 }
+
+@media (max-width: 640px) {
+  main { min-width:0; overflow-wrap:anywhere; }
+  main input,main textarea,main select { min-width:0; max-width:100%; }
+  main button,main a.tool {min-height:40px}
+  .proposal-print {overflow-wrap:anywhere}
+  .desk form button{width:100%; min-height:44px}
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {transition-duration:0s!important;animation-duration:0s!important}
+}

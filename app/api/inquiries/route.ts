@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { sendTransactionalEmail } from "@/lib/email";
-import { claimPublicInquiry, record } from "@/lib/store";
+import { claimRateSlot, record } from "@/lib/store";
 
 export const runtime = "nodejs";
 
@@ -48,10 +48,10 @@ export async function POST(request: NextRequest) {
   const contactEmail = process.env.CONTACT_EMAIL;
   const clientIp =
     request.headers.get("x-real-ip") ||
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
     "unknown";
   const ipHash = createHash("sha256").update(clientIp).digest("hex");
-  if (!(await claimPublicInquiry(ipHash))) {
+  if (!(await claimRateSlot(ipHash))) {
     return NextResponse.json(
       {
         error:

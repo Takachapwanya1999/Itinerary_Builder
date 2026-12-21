@@ -61,7 +61,7 @@ export default function AccountPage() {
       if (!response.ok) throw new Error(body.error || "Unable to update password.");
       setCurrentPassword("");
       setNewPassword("");
-      setNotice(body.message || "Password updated.");
+      window.location.replace("/signin");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to update password.");
     }

@@ -77,7 +77,7 @@ export function AppShell({
   const visibleLinks =
     user?.role === "admin"
       ? [...links, { href: "/admin/team", label: "Team access", icon: Users }]
-      : links;
+      : links.filter(link=>!link.href.startsWith("/admin/"));
 
   return (
     <div className="min-h-screen bg-[#f7f8fa]">

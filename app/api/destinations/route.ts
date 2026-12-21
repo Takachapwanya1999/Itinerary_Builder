@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireStaff } from "@/lib/auth";
 import { getDestinations, saveDestination } from "@/lib/store";
-import type { Destination } from "@/lib/types";
+import {destination as destinationSchema} from "@/lib/proposals";
 
 export const runtime = "nodejs";
 
@@ -12,9 +12,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireStaff(request);
+  const auth = await requireStaff(request,["admin"]);
   if ("response" in auth) return auth.response;
-  const body = (await request.json()) as Partial<Destination>;
+  const parsed=destinationSchema.partial({id:true}).safeParse(await request.json().catch(()=>null));
+  if(!parsed.success)return NextResponse.json({error:"Check the destination, itinerary and accommodation fields."},{status:400});
+  const body=parsed.data;
   if (!body.name || !body.country || !body.heroImage) {
     return NextResponse.json(
       { error: "Destination name, country, and hero image are required." },

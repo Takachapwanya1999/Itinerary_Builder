@@ -29,7 +29,7 @@ const day = z.object({
   title: label,
   description: notes,
 });
-const destination = z.object({
+export const destination = z.object({
   id: label,
   name: label,
   country: label,

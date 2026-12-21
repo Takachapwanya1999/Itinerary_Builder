@@ -421,6 +421,12 @@ async function initializeDatabase(): Promise<void> {
     WHERE is_initial_admin = TRUE
   `;
 
+  await sql`ALTER TABLE staff_users ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0`;
+  await sql`ALTER TABLE password_reset_tokens ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0`;
+  await sql`CREATE INDEX IF NOT EXISTS reset_user_created ON password_reset_tokens(user_id,created_at)`;
+  await sql`DELETE FROM public_inquiry_rate_limits WHERE window_started_at < now() - interval '2 days'`;
+  await sql`DELETE FROM auth_login_attempts WHERE updated_at < now() - interval '2 days'`;
+
   const [migration, kumabiriraMigration, krugerMigration] = await Promise.all([
     sql`SELECT value FROM app_metadata WHERE key = 'local-json-import-v1'`,
     sql`SELECT value FROM app_metadata WHERE key = 'kumabirira-destination-v1'`,
@@ -651,21 +657,21 @@ function toStaffUser(row: StaffUserRow): StaffUser {
 export async function getStaffUserForLogin(email: string) {
   await ensureDatabase();
   const rows = await getDatabase()`
-    SELECT id, email, name, password_hash, role, is_active, created_at
+    SELECT id, email, name, password_hash, role, is_active, created_at, session_version
     FROM staff_users WHERE email = ${email} LIMIT 1
   `;
   if (!rows.length) return undefined;
-  const row = rows[0] as StaffUserRow & { password_hash: string };
-  return { ...toStaffUser(row), passwordHash: row.password_hash };
+  const row = rows[0] as StaffUserRow & { password_hash: string; session_version:number };
+  return { ...toStaffUser(row), version:row.session_version, passwordHash: row.password_hash };
 }
 
 export async function getActiveStaffUser(
-  id: string,
+  id: string, version:number,
 ): Promise<StaffUser | undefined> {
   await ensureDatabase();
   const rows = await getDatabase()`
     SELECT id, email, name, role, is_active, created_at
-    FROM staff_users WHERE id = ${id} AND is_active = TRUE LIMIT 1
+    FROM staff_users WHERE id = ${id} AND session_version=${version} AND is_active = TRUE LIMIT 1
   `;
   return rows.length ? toStaffUser(rows[0] as StaffUserRow) : undefined;
 }
@@ -717,8 +723,8 @@ export async function updateStaffUserActive(
 ): Promise<StaffUser | undefined> {
   await ensureDatabase();
   const rows = await getDatabase()`
-    UPDATE staff_users SET is_active = ${active}
-    WHERE id = ${id}
+    UPDATE staff_users SET is_active = ${active}, session_version=session_version+1
+    WHERE id = ${id} AND role='consultant'
     RETURNING id, email, name, role, is_active, created_at
   `;
   return rows.length ? toStaffUser(rows[0] as StaffUserRow) : undefined;
@@ -777,7 +783,7 @@ export async function createPasswordResetToken(
        OR used_at < NOW() - INTERVAL '30 days'
   `;
   const users = await getDatabase()`
-    SELECT id FROM staff_users WHERE email = ${email} AND is_active = TRUE LIMIT 1
+    SELECT id,session_version FROM staff_users WHERE email = ${email} AND is_active = TRUE LIMIT 1
   `;
   if (!users.length) return "missing";
   const userId = users[0].id as string;
@@ -788,8 +794,8 @@ export async function createPasswordResetToken(
   `;
   if (recent.length) return "limited";
   await getDatabase()`
-    INSERT INTO password_reset_tokens (token_hash, user_id, expires_at)
-    VALUES (${tokenHash}, ${userId}, NOW() + INTERVAL '30 minutes')
+    INSERT INTO password_reset_tokens (token_hash, user_id, expires_at,session_version)
+    VALUES (${tokenHash}, ${userId}, NOW() + INTERVAL '30 minutes',${users[0].session_version})
   `;
   return "sent";
 }
@@ -811,11 +817,11 @@ export async function resetStaffPassword(
           WHERE staff_users.id = password_reset_tokens.user_id
             AND staff_users.is_active = TRUE
         )
-      RETURNING user_id
+      RETURNING user_id,session_version
     )
     UPDATE staff_users
-    SET password_hash = ${passwordHash}
-    WHERE id = (SELECT user_id FROM valid_token)
+    SET password_hash = ${passwordHash}, session_version=session_version+1
+    WHERE id = (SELECT user_id FROM valid_token) AND is_active AND session_version=(SELECT session_version FROM valid_token)
     RETURNING id
   `;
   return rows.length > 0;
@@ -835,19 +841,19 @@ export async function updateStaffProfile(
 }
 
 export async function updateStaffPassword(
-  id: string,
+  id: string, version:number,
   passwordHash: string,
 ): Promise<boolean> {
   await ensureDatabase();
   const rows = await getDatabase()`
-    UPDATE staff_users SET password_hash = ${passwordHash}
-    WHERE id = ${id} AND is_active = TRUE
+    UPDATE staff_users SET password_hash = ${passwordHash}, session_version=session_version+1
+    WHERE id = ${id} AND session_version=${version} AND is_active = TRUE
     RETURNING id
   `;
   return rows.length > 0;
 }
 
-export async function claimPublicInquiry(ipHash: string): Promise<boolean> {
+export async function claimRateSlot(ipHash: string,limit=5): Promise<boolean> {
   await ensureDatabase();
   const rows = await getDatabase()`
     INSERT INTO public_inquiry_rate_limits (ip_hash, window_started_at, request_count)
@@ -863,5 +869,10 @@ export async function claimPublicInquiry(ipHash: string): Promise<boolean> {
       END
     RETURNING request_count
   `;
-  return Number(rows[0].request_count) <= 5;
+  return Number(rows[0].request_count) <= limit;
+}
+
+export async function checkDatabase(){
+  await ensureDatabase();
+  await getDatabase()`SELECT id FROM staff_users LIMIT 1`;
 }

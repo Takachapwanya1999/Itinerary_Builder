@@ -26,8 +26,8 @@ export async function POST(request: NextRequest) {
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   }
-  if (password.length < 12 || password.length > 200) {
-    return NextResponse.json({ error: "Choose a temporary password with at least 12 characters." }, { status: 400 });
+  if (password.length < 12 || bcrypt.truncates(password)) {
+    return NextResponse.json({ error: "Choose a temporary password with at least 12 characters and at most 72 UTF-8 bytes." }, { status: 400 });
   }
 
   const user = await createStaffUser({

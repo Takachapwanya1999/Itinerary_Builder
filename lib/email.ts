@@ -30,7 +30,6 @@ export async function sendTransactionalEmail(message: TransactionalEmail): Promi
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) {
-    const body = await response.json().catch(() => null) as { message?: string } | null;
-    throw new Error(body?.message || `Email provider returned status ${response.status}.`);
+    throw new Error("Email provider returned status "+response.status);
   }
 }

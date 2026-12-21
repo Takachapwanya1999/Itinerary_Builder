@@ -87,8 +87,6 @@ export async function PATCH(
     clientFeedback: feedback,
   });
   if (!proposal) return conflict();
-  if (!proposal)
-    return NextResponse.json({ error: "Proposal not found." }, { status: 404 });
   const publicProposal = publicView(proposal);
   let notificationError: string | undefined;
   if (proposal.consultantEmail) {

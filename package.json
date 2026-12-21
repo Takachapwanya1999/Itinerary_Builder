@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint app components lib src middleware.ts --ext .ts,.tsx",
+    "test:flow": "node tests/workflow.cjs",
     "test": "tsx --test tests/*.test.ts",
     "db:check": "node --env-file=.env.local scripts/check-database.mjs",
     "api:dev": "tsx watch src/server.ts",
@@ -32,6 +33,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",

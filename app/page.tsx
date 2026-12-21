@@ -33,12 +33,14 @@ function getGreeting() {
 }
 
 export default function Dashboard() {
+  const [isAdmin,setAdmin]=useState(false);
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [error, setError] = useState("");
   const [greeting, setGreeting] = useState("Good morning, team");
 
   useEffect(() => {
+    fetch("/api/auth/me").then(r=>r.json()).then(data=>setAdmin(data.user?.role==="admin")).catch(()=>setAdmin(false));
     const updateGreeting = () => setGreeting(getGreeting());
     updateGreeting();
     const greetingInterval = window.setInterval(updateGreeting, 60_000);
@@ -199,13 +201,13 @@ export default function Dashboard() {
               <h3 className="text-[13px] font-semibold text-[#182236]">Explore your library</h3>
               <p className="mt-1 text-[12px] text-slate-500">Places your clients will love</p>
             </div>
-            <Link href="/admin/destinations" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Manage destinations">
+            <Link href={isAdmin?"/admin/destinations":"/destinations"} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" aria-label="View destinations">
               <ArrowUpRight size={15} />
             </Link>
           </div>
           <div className="mt-4 space-y-3">
             {destinations.slice(0, 3).map((destination) => (
-              <Link key={destination.id} href="/admin/destinations" className="group flex items-center gap-3">
+              <Link key={destination.id} href={isAdmin?"/admin/destinations":"/destinations/"+destination.id} className="group flex items-center gap-3">
                 <div className="relative h-12 w-[58px] overflow-hidden rounded-lg">
                   <TravelImage src={destination.heroImage} alt={destination.name} className="h-full w-full object-cover" />
                 </div>
@@ -217,10 +219,10 @@ export default function Dashboard() {
               </Link>
             ))}
             <Link
-              href="/admin/destinations"
+              href={isAdmin?"/admin/destinations":"/destinations"}
               className="flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-200 py-2.5 text-[12px] font-medium text-slate-500 transition hover:border-[#d7b58d] hover:text-[#a66a2c]"
             >
-              <Plus size={13} /> Add a destination
+              {isAdmin?"Add a destination":"Explore destinations"}
             </Link>
           </div>
         </section>

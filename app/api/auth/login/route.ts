@@ -1,3 +1,4 @@
+import {throttle} from "@/lib/throttle";
 import bcrypt from "bcryptjs";
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
@@ -14,6 +15,8 @@ export const runtime = "nodejs";
 const dummyPasswordHash = bcrypt.hash(randomUUID(), 12);
 
 export async function POST(request: NextRequest) {
+  const blocked=await throttle(request,150);
+  if(blocked)return blocked;
   const body = (await request.json().catch(() => null)) as
     | { email?: unknown; password?: unknown }
     | null;

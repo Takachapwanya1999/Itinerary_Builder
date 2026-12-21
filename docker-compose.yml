@@ -1,0 +1,24 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    user: "0:0"
+    command: ["node", "scripts/start-production.cjs"]
+    cap_drop: [ALL]
+    cap_add: [SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - type: bind
+        source: /opt/chap-travel/runtime.env
+        target: /run/secrets/chap-travel.env
+        read_only: true
+        bind:
+          create_host_path: false
+    expose: ["3000"]
+    mem_limit: 1g
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"

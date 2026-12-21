@@ -1,0 +1,14 @@
+.git
+.env*
+**/.env*
+*.env
+**/*.env
+.next
+node_modules
+dist
+out
+data
+*.tsbuildinfo
+*.log
+.aws
+.codex

@@ -4,16 +4,27 @@ import app from "./app";
 import { connectDatabase, env } from "./config/db";
 
 async function startServer(): Promise<void> {
-  await connectDatabase();
+  let shuttingDown = false;
+  let retryTimer: NodeJS.Timeout | undefined;
+  let dbAttempt: Promise<void> = Promise.resolve();
 
   const server = app.listen(env.port, () => {
     console.log(`API listening on port ${env.port} (${env.nodeEnv}).`);
   });
 
-  let shuttingDown = false;
+  const connectWithRetry = (): void => {
+    if (shuttingDown) return;
+    dbAttempt = connectDatabase().catch((error: unknown) => {
+      if (shuttingDown) return;
+      console.error("Database connection failed; retrying in 5s:", error);
+      retryTimer = setTimeout(connectWithRetry, 5_000);
+    });
+  };
+  connectWithRetry();
   const shutdown = (signal: string) => {
     if (shuttingDown) return;
     shuttingDown = true;
+    if (retryTimer) clearTimeout(retryTimer);
     console.log(`${signal} received; shutting down.`);
 
     const timeout = setTimeout(() => {
@@ -23,7 +34,7 @@ async function startServer(): Promise<void> {
     timeout.unref();
 
     server.close(() => {
-      void mongoose.disconnect().then(() => {
+      void dbAttempt.then(() => mongoose.disconnect()).then(() => {
         clearTimeout(timeout);
         process.exit(0);
       }).catch((error: unknown) => {

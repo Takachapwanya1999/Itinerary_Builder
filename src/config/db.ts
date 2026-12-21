@@ -29,8 +29,11 @@ export const env = {
     .map((origin) => origin.trim())
     .filter(Boolean)
 };
+let databaseInitialized = false;
+export const isDatabaseReady = (): boolean => databaseInitialized && mongoose.connection.readyState === 1;
 
 export async function connectDatabase(): Promise<void> {
+  databaseInitialized = false;
   await mongoose.connect(env.mongoUri, {
     serverSelectionTimeoutMS: 10_000,
     autoIndex: false
@@ -39,4 +42,5 @@ export async function connectDatabase(): Promise<void> {
   const { User } = await import("../models/User");
   const { Itinerary } = await import("../models/Itinerary");
   await Promise.all([User.createIndexes(), Itinerary.createIndexes()]);
+  databaseInitialized = true;
 }

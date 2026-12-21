@@ -59,6 +59,8 @@ MongoDB database; it does not replace the existing Neon-backed app.
 3. Run `npm run api:build` to type-check and compile it to `dist/`, then
    `npm run api:start` to run the compiled API.
 
+The API starts listening before MongoDB connects. If the initial connection fails, it retries. `GET /health` returns 503 until MongoDB and index initialization are ready, then returns 200.
+
 The API exposes `/api/auth/register`, `/api/auth/login`, and authenticated
 `/api/itineraries` CRUD and PDF export endpoints. Public registration always
 creates an `agent`; do not accept a role from the request. To provision an

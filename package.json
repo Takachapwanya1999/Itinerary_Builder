@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint app components lib src middleware.ts --ext .ts,.tsx",
     "test:flow": "node tests/workflow.cjs",
+    "test:load": "node tests/workflow.cjs --load",
     "test": "tsx --test tests/*.test.ts",
     "db:check": "node --env-file=.env.local scripts/check-database.mjs",
     "api:dev": "tsx watch src/server.ts",

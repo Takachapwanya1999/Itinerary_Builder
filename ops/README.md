@@ -16,6 +16,22 @@ Install the scripts in /opt/chap-travel as root, mode 0700. The systemd timers a
 
 Every dump is restored to a disposable, network-disabled PostgreSQL 18 instance in memory. Re-run with /opt/chap-travel/backup.sh --verify. This checks the newest dump, an active administrator and the main tables. The restore uses 768 MiB of temporary database storage, so adjust the limit before the dataset outgrows it. For recovery, restore into a new empty isolated database first. Validate schema, counts and workflow, then switch the connection only after explicit approval. Never overwrite the live database during testing.
 
+## Windows recovery copy and independent checks
+
+Store the SSH host name or address alone in `%LOCALAPPDATA%\ChapTravel\backup-host.txt`. Confirm the Windows OpenSSH configuration selects the correct account and pinned host before initializing. Never commit the file, recovery material, archives or application credentials.
+
+The Windows task `Chap Travel - Daily encrypted backup` runs at sign-in and daily at 04:00 local time under the signed-in account, with catch-up and retries. The installed scripts live in `%LOCALAPPDATA%\ChapTravel`. The task uses Windows OpenSSH with the existing pinned host entry and account SSH identity. It copies the latest verified encrypted dump, checks its SHA-256 digest and verifies the Windows-protected key against the server. Run `ops\pull-backup.ps1 -Initialize` interactively when rotating the server key. Keep old protected keys for older backups.
+
+For recovery on this PC, use the original Windows user profile. Match the second digest in the archive's .sha256 file to Recovery\<digest>.dpapi. Use Windows ProtectedData.Unprotect with CurrentUser and null entropy in memory, verify both digests and supply the recovered key to GPG through a private pipe. Restore into an isolated empty PostgreSQL instance as above before switching databases. Never log the key. Losing this Windows profile can prevent recovery from this copy. Preserve access before replacing the PC. Local copies accumulate, so review storage and retention regularly.
+
+The separate Windows task `Chap Travel - Public availability` runs every 15 minutes while the PC is awake, online and signed in. It uses Node with Windows trusted certificates, the original checkout's .env.local mail settings and CONTACT_EMAIL. It checks public HTTPS, the database, the HTTP redirect and the age of the latest copied archive. It reports changes and repeats failures after six hours. Check availability.json and Task Scheduler results if mail or connectivity fails. Update the task argument if moving the checkout. Copy any updated scripts to the installed directory after review.
+
+The Windows checker also reads public GitHub Actions history. If no successful scheduled uptime check appears within two hours, it alerts the contact inbox. A GitHub API failure can also produce this warning. Check the Actions page for the most recent scheduled run. A successful push or manual run does not clear this warning. The alert can occur while the website is healthy.
+
+## Release checks
+
+Use a separate clean copy with Node 22 and no production configuration. Run `npm ci`, `npm audit`, `npm run lint`, `npm test`, `npm run build` and `npm run test:load`. The last command includes the HTTP workflow, cookie and header assertions, and 325 loopback reads at concurrency 1, 5 and 15. It uses an in-memory database, synthetic mail, a single proposal and local networking. It measures response completion through JSON parsing. It does not estimate VPS capacity or real Neon latency.
+
 ## Monitoring and rollback
 
 Check systemctl list-timers 'chap-travel-*' and journalctl -u chap-travel-monitor -u chap-travel-backup. Every five minutes the monitor checks HTTPS, the database readiness endpoint, certificate lifetime, disk space, backup freshness and recent application errors. Status lives at /var/lib/chap-travel/monitor.json. Email is optional and requires the alert settings above. Host-local checks cannot detect a complete host outage while it is down. The GitHub Actions availability workflow separately checks the public sign-in page, HTTP redirect and database readiness on a 15-minute schedule. Scheduled jobs can be delayed. Confirm repository Actions notifications are enabled for the on-call account. This check does not require production credentials.

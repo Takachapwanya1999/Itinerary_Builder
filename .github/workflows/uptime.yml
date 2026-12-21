@@ -5,11 +5,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/uptime.yml"]
 
 permissions: {}
 concurrency:
-  group: chap-travel-public-health
+  group: chap-travel-public-health-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:

@@ -41,14 +41,24 @@ async function main(){
  };
  const cookie=r=>r.headers.get("set-cookie").split(";")[0];
  await request("auth/setup");
- await request("health");
+ const health=await request("health");
+ assert.match(health.headers.get("cache-control"),/no-store/);
+ assert.equal(health.headers.get("x-content-type-options"),"nosniff");
+ assert.equal(health.headers.get("x-frame-options"),"DENY");
+ assert.match(health.headers.get("content-security-policy"),/frame-ancestors 'none'/);
+ await request("agency","GET",undefined,"",401);
  const foreign=await fetch("http://127.0.0.1:"+port+"/api/inquiries",{method:"POST",headers:{origin:"https://foreign.invalid"}});
  assert.equal(foreign.status,403);
  const admin=cookie(await request("auth/setup","POST",{email,password,name:"Admin",setupKey},"",201));
  await request("auth/setup","POST",{email,password,name:"Admin",setupKey},"",409);
  const staff={email:"staff@example.org",password,name:"Consultant"};
  const member=await (await request("admin/team","POST",staff,admin,201)).json();
- const login=async()=>cookie(await request("auth/login","POST",staff));
+ const login=async()=>{
+   const response=await request("auth/login","POST",staff);
+   const attributes=response.headers.get("set-cookie");
+   for(const flag of [/; HttpOnly/i,/; Secure/i,/; SameSite=Lax/i])assert.match(attributes,flag);
+   return cookie(response);
+ };
  const consultant=await login();
  assert.ok(consultant.startsWith("rusetat_session="));
  await request("admin/team","GET",undefined,consultant,403);
@@ -68,6 +78,30 @@ async function main(){
  const client=await (await request(path)).json();
  assert.equal(client.supplierCost,undefined);
  assert.equal(client.clientEmail,undefined);
+ if(process.argv.includes("--load")){
+   const routes=[["health",""],["destinations",consultant],["agency",consultant],
+     ["proposals",consultant],[path,""]];
+   for(const concurrency of [1,5,15]){
+     const samples=[];
+     const start=performance.now();
+     const count=concurrency===1?25:concurrency*15;
+     await Promise.all(Array.from({length:concurrency},async(_,worker)=>{
+       for(let i=worker;i<count;i+=concurrency){
+         const [route,auth]=routes[i%routes.length];
+         const before=performance.now();
+         const res=await request(route,"GET",undefined,auth);
+         assert.ok(await res.json());
+         samples.push(performance.now()-before);
+       }
+     }));
+     const elapsed=performance.now()-start;
+     samples.sort((a,b)=>a-b);
+     assert.equal(samples.length,count);
+     const percentile=p=>Math.round(samples[Math.ceil(p*count)-1]);
+     console.log(JSON.stringify({concurrency,count,rps:+(1000*count/elapsed).toFixed(1),
+       p50ms:percentile(.5),p95ms:percentile(.95),maxMs:percentile(1)}));
+   }
+ }
  await request(path,"PATCH",{status:"Changes Requested",revision:1,feedback:"Later arrival"});
  await request(manage,"PUT",{...input,revision:2,clientEmail:"another@example.org"},consultant,409);
  await request(manage,"PUT",{...input,revision:2},consultant);

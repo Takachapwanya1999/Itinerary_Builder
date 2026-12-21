@@ -6,3 +6,8 @@ data/store.json
 *.tsbuildinfo
 .env*
 !.env.example
+backup-host.txt
+*.dump.gpg*
+*.dpapi
+*.key
+runtime.env

@@ -40,6 +40,14 @@ async function main(){
    return res;
  };
  const cookie=r=>r.headers.get("set-cookie").split(";")[0];
+ const origin="http://127.0.0.1:"+port;
+ const signIn=await (await fetch(origin+"/signin")).text();
+ assert.ok(signIn.includes("ChapTech") && signIn.includes("current-password"));
+ for(const asset of ["/brand/ChapTech-Horizontal.svg","/brand/ChapTech-Horizontal-DarkBG.svg","/icon.svg"]){
+   const image=await fetch(origin+asset,{redirect:"manual"});
+   assert.equal(image.status,200,asset);
+   assert.match(image.headers.get("content-type"),/image\/svg/);
+ }
  await request("auth/setup");
  const health=await request("health");
  assert.match(health.headers.get("cache-control"),/no-store/);
@@ -60,7 +68,7 @@ async function main(){
    return cookie(response);
  };
  const consultant=await login();
- assert.ok(consultant.startsWith("rusetat_session="));
+ assert.ok(consultant.startsWith("chaptech_session="));
  await request("admin/team","GET",undefined,consultant,403);
  await request("destinations","POST",{},consultant,403);
  await request("inquiries","POST",{email:"guest@example.org",name:"Guest",message:"Plan a city break",destination:"Kruger"});
@@ -74,6 +82,7 @@ async function main(){
  await request(path+"/pdf","GET",undefined,"",404);
  await request(path,"PATCH",{status:"Approved",revision:0},"",409);
  await request(path+"/send","POST",{revision:0},consultant);
+ assert.ok(mail.some(m=>m.subject.includes("proposal from ChapTech")));
  assert.ok(mail.some(m=>m.text.includes("/itinerary/"+p.id)));
  const client=await (await request(path)).json();
  assert.equal(client.supplierCost,undefined);

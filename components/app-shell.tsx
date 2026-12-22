@@ -66,7 +66,7 @@ export function AppShell({
     try {
       const response = await fetch("/api/auth/logout", { method: "POST" });
       if (!response.ok) throw new Error("Unable to sign out. Please try again.");
-      Object.keys(sessionStorage).filter(k=>k.startsWith("rusetat-")).forEach(k=>sessionStorage.removeItem(k));
+      Object.keys(sessionStorage).filter(k=>k.startsWith("chaptech-")).forEach(k=>sessionStorage.removeItem(k));
       router.replace("/signin");
       router.refresh();
     } catch (reason) {
@@ -89,15 +89,15 @@ export function AppShell({
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex overflow-y-auto w-[252px] flex-col bg-[#101a2d] text-white transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex overflow-y-auto w-[252px] flex-col bg-[#081F49] text-white transition-transform duration-200 lg:translate-x-0 ${
           menuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <Link href="/" className="relative flex items-center px-4 py-5">
-          <BrandLogo className="h-[68px] w-full object-contain" />
+          <BrandLogo className="h-[58px] w-[174px] object-contain lg:w-full" />
           <button
             aria-label="Close menu"
-            className="absolute right-4 top-4 rounded-lg bg-[#101a2d]/80 p-2 text-slate-300 lg:hidden"
+            className="absolute right-4 top-4 rounded-lg bg-[#081F49]/80 p-2 text-slate-300 lg:hidden"
             onClick={(event) => {
               event.preventDefault();
               setMenuOpen(false);
@@ -156,7 +156,7 @@ export function AppShell({
               {user?.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "RT"}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[13px] font-medium">{user?.name ?? "Rusetat team"}</div>
+              <div className="truncate text-[13px] font-medium">{user?.name ?? "ChapTech team"}</div>
               <div className="mt-0.5 truncate text-[12px] text-slate-500">{user?.email ?? "Staff workspace"}</div>
             </div>
             <button onClick={signOut} title="Sign out" aria-label="Sign out" className="rounded-md p-1.5 text-slate-500 hover:bg-white/10 hover:text-white">
@@ -193,15 +193,15 @@ export function AppShell({
                 className="h-9 w-56 rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-[12px] outline-none transition focus:border-[#d97706] focus:bg-white"
               />
             </form>
-            <div className="text-[13px] text-slate-500 sm:hidden">Rusetat workspace</div>
+            <div className="text-[13px] text-slate-500 sm:hidden">ChapTech workspace</div>
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden text-[13px] text-slate-500 md:block">
-              Rusetat Migration &amp; Travel International
+              ChapTech
             </span>
             <Link
               href="/builder"
-              className="flex h-9 items-center gap-2 rounded-lg bg-[#101a2d] px-3.5 text-[13px] font-medium text-white transition hover:bg-[#243551]"
+              className="flex h-9 items-center gap-2 rounded-lg bg-[#081F49] px-3.5 text-[13px] font-medium text-white transition hover:bg-[#243551]"
             >
               <Plus size={14} /> <span className="hidden sm:inline">New proposal</span>
               <span className="sm:hidden">New</span>
@@ -215,7 +215,7 @@ export function AppShell({
             <div>
               <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.17em] text-[#a66a2c]">
                 <span className="h-px w-5 bg-[#d97706]" />
-                Rusetat workspace
+                ChapTech workspace
               </div>
               <h1 className="serif text-[29px] font-medium tracking-[-0.025em] text-[#111a2b] md:text-[34px]">
                 {title}

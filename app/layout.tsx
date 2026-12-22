@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Rusetat | Itinerary Builder",
+  title: "ChapTech | Itinerary Builder",
   description:
-    "Thoughtfully planned journeys by Rusetat Migration & Travel International.",
+    "Thoughtfully planned journeys by ChapTech.",
 };
 
 export default function RootLayout({

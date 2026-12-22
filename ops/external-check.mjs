@@ -31,7 +31,7 @@ const checks = {
       Date.parse(run.created_at) > Date.now() - 2 * 3600000),
   ),
   "Database readiness": probe(origin + "/api/health", async r => r.ok && (await r.json()).status === "ok"),
-  "Sign-in page": probe(origin + "/signin", async r => r.ok && (await r.text()).includes("Rusetat")),
+  "Sign-in page": probe(origin + "/signin", async r => r.ok && (await r.text()).includes("current-password")),
   "HTTP redirect": probe("http://travel.chaptech.tech/", r =>
     [301,302,307,308].includes(r.status) && r.headers.get("location") === origin + "/"),
 };

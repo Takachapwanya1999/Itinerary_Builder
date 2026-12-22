@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -33,6 +34,7 @@ export default function ForgotPasswordPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-[#f7f8fa] px-5">
       <section className="w-full max-w-[420px] rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+        <BrandLogo onLight className="mb-6 h-[46px] w-[176px] object-contain" />
         <div className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#a66a2c]">Account recovery</div>
         <h1 className="serif mt-2 text-[28px] text-[#172238]">Reset your password</h1>
         <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Enter your workspace email. If it belongs to an active account, we’ll send a secure reset link.</p>

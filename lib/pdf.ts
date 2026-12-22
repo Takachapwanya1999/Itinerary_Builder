@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import PDFDocument from "pdfkit";
 import type { Proposal } from "./types";
 import { sumMoney } from "./proposals";
@@ -8,7 +9,7 @@ export async function travelPdf(p: Proposal, invoice = false) {
     margin: 50,
     info: {
       Title: invoice ? "Travel invoice" : "Journey proposal",
-      Author: "Rusetat",
+      Author: "ChapTech",
     },
   });
   const result = new Promise<Buffer>((resolve, reject) => {
@@ -18,16 +19,12 @@ export async function travelPdf(p: Proposal, invoice = false) {
     doc.once("error", reject);
   });
   function brand() {
-    doc.rect(0, 0, 596, 87).fill("#101a2d");
-    doc
-      .font("Times-Bold")
-      .fontSize(25)
-      .fillColor("#ffffff")
-      .text("Rusetat", 50, 29);
+    doc.rect(0, 0, 596, 87).fill("#081F49");
+    doc.image(join(process.cwd(), "public", "brand", "ChapTech-Horizontal-DarkBG.png"), 43, 20, { width: 180 });
     doc
       .font("Helvetica")
       .fontSize(10)
-      .fillColor("#efd1a2")
+      .fillColor("#ffffff")
       .text(invoice ? "TRAVEL INVOICE" : "JOURNEY PROPOSAL", 310, 38, {
         align: "right",
         width: 235,
@@ -43,7 +40,7 @@ export async function travelPdf(p: Proposal, invoice = false) {
     doc
       .font("Helvetica-Bold")
       .fontSize(12)
-      .fillColor("#975a20")
+      .fillColor("#085AF0")
       .text(title, { lineGap: 2 })
       .moveDown(0.3);
     doc
@@ -58,7 +55,7 @@ export async function travelPdf(p: Proposal, invoice = false) {
   doc
     .font("Times-Roman")
     .fontSize(27)
-    .fillColor("#101a2d")
+    .fillColor("#081F49")
     .text(p.destinations.map((d) => d.name).join(" / "))
     .moveDown(0.4);
   block(
@@ -101,7 +98,7 @@ export async function travelPdf(p: Proposal, invoice = false) {
     block("Balance due", money(p.totalPrice - sumMoney(booking.payments)));
   }
   block("Terms", p.paymentTerms ?? "");
-  block("Rusetat Migration & Travel International", p.consultantEmail ?? "");
+  block("ChapTech", p.consultantEmail ?? "");
   doc.end();
   return result;
 }

@@ -109,16 +109,16 @@ export default function BuilderPage() {
       .then((r) => r.json())
       .then(({ user }) => {
         if (!user) return;
-        const key = "rusetat-draft-" + user.id;
+        const key = "chaptech-draft-" + user.id;
         const saved = sessionStorage.getItem(key);
-        const lead = sessionStorage.getItem("rusetat-lead");
+        const lead = sessionStorage.getItem("chaptech-lead");
         if (lead) {
           const contact = JSON.parse(lead);
           setClientName(contact.name);
           setClientEmail(contact.email);
           setClientPhone(contact.phone || "");
           if (!saved) setDraftKey(key);
-          sessionStorage.removeItem("rusetat-lead");
+          sessionStorage.removeItem("chaptech-lead");
           return;
         }
         if (saved && JSON.parse(saved).clientName) {

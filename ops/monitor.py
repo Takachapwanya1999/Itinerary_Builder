@@ -27,7 +27,7 @@ def cert():
 def recent():
     result=subprocess.run(["docker","logs","--since=6m","--tail=500","chap-travel-itinerary-builder-8spwg5-app-1"],capture_output=True,timeout=10)
     return not result.returncode and not re.search(rb'Error:|notification failed|delivery failed|readiness check failed|unhandledRejection|uncaughtException',result.stderr+result.stdout,re.I)
-check("HTTPS sign-in",lambda:probe("/signin",b"Rusetat"))
+check("HTTPS sign-in",lambda:probe("/signin",b"current-password"))
 check("Database",lambda:probe("/api/health",b'"status":"ok"'))
 check("TLS expiry",cert)
 check("Disk",lambda:shutil.disk_usage("/").free>5*1024**3)

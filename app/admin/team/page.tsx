@@ -95,7 +95,7 @@ export default function TeamPage() {
               <input required minLength={2} maxLength={100} value={name} onChange={(event) => setName(event.target.value)} className={fieldClass} placeholder="Consultant name" />
             </label>
             <label className="block text-[10px] font-medium text-slate-600">Work email
-              <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} className={fieldClass} placeholder="consultant@rusetat.com" />
+              <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} className={fieldClass} placeholder="consultant@chaptech.tech" />
             </label>
             <label className="block text-[10px] font-medium text-slate-600">Temporary password <span className="font-normal text-slate-400">(at least 12 characters)</span>
               <input required minLength={12} maxLength={200} type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className={fieldClass} placeholder="Share securely with the consultant" />

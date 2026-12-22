@@ -62,9 +62,9 @@ export async function POST(
     await sendTransactionalEmail({
       to: proposal.clientEmail,
       replyTo: auth.user.email,
-      subject: `Your ${destinations || "travel"} proposal from Rusetat`,
-      text: `Hello ${proposal.clientName},\n\nYour travel proposal is ready to review: ${proposalUrl}\n\nWarm regards,\nRusetat Migration & Travel International`,
-      html: `<div style="font-family:Arial,sans-serif;color:#172238;line-height:1.6"><h1 style="font-family:Georgia,serif">Your journey is ready</h1><p>Hello ${clientName},</p><p>Your thoughtfully planned journey${destinationList ? ` to ${destinationList}` : ""} is ready to review.</p><p><a href="${safeUrl}" style="display:inline-block;background:#111c31;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none">View your proposal</a></p><p>Warm regards,<br>Rusetat Migration &amp; Travel International</p></div>`,
+      subject: `Your ${destinations || "travel"} proposal from ChapTech`,
+      text: `Hello ${proposal.clientName},\n\nYour travel proposal is ready to review: ${proposalUrl}\n\nWarm regards,\nChapTech`,
+      html: `<div style="font-family:Arial,sans-serif;color:#172238;line-height:1.6"><h1 style="font-family:Georgia,serif">Your journey is ready</h1><p>Hello ${clientName},</p><p>Your thoughtfully planned journey${destinationList ? ` to ${destinationList}` : ""} is ready to review.</p><p><a href="${safeUrl}" style="display:inline-block;background:#111c31;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none">View your proposal</a></p><p>Warm regards,<br>ChapTech</p></div>`,
     });
   } catch (reason) {
     console.error("Proposal email delivery failed.", reason);

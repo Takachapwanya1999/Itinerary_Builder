@@ -19,3 +19,4 @@ ops
 **/*.dump.gpg*
 **/*.key
 **/backup-host.txt
+output

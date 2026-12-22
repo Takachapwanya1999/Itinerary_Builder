@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
 import { ArrowLeft, Send } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -46,10 +47,11 @@ export default function DestinationInquiryPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-[#faf9f7] px-5 py-10">
       <section className="w-full max-w-[540px] rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <BrandLogo onLight className="mb-6 h-[46px] w-[176px] object-contain" />
         <Link href="/destinations" className="inline-flex items-center gap-1.5 text-[10px] text-slate-500 hover:text-[#a66a2c]"><ArrowLeft size={13} /> Browse destinations</Link>
         <div className="mt-7 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#a66a2c]">Start a conversation</div>
         <h1 className="serif mt-2 text-[31px] text-[#172238]">Let’s plan something memorable.</h1>
-        <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Share a few details and a Rusetat travel consultant will be in touch.</p>
+        <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Share a few details and a ChapTech travel consultant will be in touch.</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <label className="block text-[10px] font-medium text-slate-600">Your name
             <input required minLength={2} maxLength={100} value={name} onChange={(event) => setName(event.target.value)} className={fieldClass} />

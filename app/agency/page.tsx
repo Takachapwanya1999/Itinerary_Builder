@@ -247,7 +247,7 @@ export default function Agency() {
                         className="tool"
                         onClick={() => {
                           sessionStorage.setItem(
-                            "rusetat-lead",
+                            "chaptech-lead",
                             JSON.stringify(c),
                           );
                           location.assign("/builder");

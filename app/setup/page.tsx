@@ -71,7 +71,7 @@ export default function SetupPage() {
               <input required type="password" autoComplete="off" value={setupKey} onChange={(event) => setSetupKey(event.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-[11px] outline-none focus:border-[#c1874b]" placeholder="Provided in your server environment" />
             </label>
             <label className="block text-[10px] font-medium text-slate-700">Work email
-              <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-[11px] outline-none focus:border-[#c1874b]" placeholder="you@rusetat.com" />
+              <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-[11px] outline-none focus:border-[#c1874b]" placeholder="you@chaptech.tech" />
             </label>
             <label className="block text-[10px] font-medium text-slate-700">Password <span className="font-normal text-slate-400">(at least 12 characters)</span>
               <div className="relative">

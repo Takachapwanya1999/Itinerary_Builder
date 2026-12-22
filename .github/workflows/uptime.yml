@@ -29,7 +29,7 @@ jobs:
             [[ $code == 200 ]] || return 1
             jq -e '.status=="ok"' "$RUNNER_TEMP/health.json" >/dev/null || return 1
             curl -fsS --max-time 15 "https://$site/signin" -o "$RUNNER_TEMP/signin" || return 1
-            grep -q "Rusetat" "$RUNNER_TEMP/signin" || return 1
+            grep -q "current-password" "$RUNNER_TEMP/signin" || return 1
             [[ $(curl -sS --max-time 10 -o /dev/null -w '%{redirect_url}' "http://$site/") == "https://$site/" ]]
           }
           for attempt in 1 2 3; do

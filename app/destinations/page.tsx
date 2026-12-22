@@ -7,8 +7,8 @@ import { BrandLogo } from "@/components/brand-logo";
 import { getDestinations } from "@/lib/store";
 
 export const metadata: Metadata = {
-  title: "Destinations | Rusetat",
-  description: "Explore thoughtfully curated destinations and journeys by Rusetat.",
+  title: "Destinations | ChapTech",
+  description: "Explore thoughtfully curated destinations and journeys by ChapTech.",
 };
 
 export default async function PublicDestinationsPage() {
@@ -28,7 +28,7 @@ export default async function PublicDestinationsPage() {
       <section className="relative overflow-hidden bg-[#111c31] px-5 py-20 text-white md:py-28">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_10%,rgba(211,160,103,0.22),transparent_35%)]" />
         <div className="relative mx-auto max-w-[1160px]">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e9bc83]"><MapPin size={13} /> Explore with Rusetat</div>
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e9bc83]"><MapPin size={13} /> Explore with ChapTech</div>
           <h1 className="serif mt-4 max-w-[700px] text-[42px] leading-tight md:text-[58px]">Places that stay with you.</h1>
           <p className="mt-4 max-w-[570px] text-[12px] leading-relaxed text-white/65">Discover remarkable places across Africa and beyond. Each journey is thoughtfully tailored to the people taking it.</p>
         </div>
@@ -61,7 +61,7 @@ export default async function PublicDestinationsPage() {
         </div>
         {destinations.length === 0 && <p className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-[13px] text-slate-500">Our destination collection is being prepared. Please check back soon.</p>}
       </section>
-      <footer className="border-t border-slate-200 bg-white px-5 py-6 text-center text-[11px] text-slate-500">Rusetat Migration &amp; Travel International · Thoughtfully planned, just for you.</footer>
+      <footer className="border-t border-slate-200 bg-white px-5 py-6 text-center text-[11px] text-slate-500">ChapTech · Thoughtfully planned, just for you.</footer>
     </main>
   );
 }

@@ -171,7 +171,7 @@ export default function ProposalPage() {
         <div className="mx-auto flex h-[76px] max-w-[1120px] items-center justify-between px-5 md:px-8">
           <Link href="/destinations" className="flex items-center">
             <div className="rounded-lg bg-[#101a2d] px-2 py-1">
-              <BrandLogo className="h-[48px] w-[90px] object-contain sm:w-[190px]" />
+              <BrandLogo className="h-[48px] w-[108px] object-contain sm:w-[190px]" />
             </div>
           </Link>
           <div className="hidden text-center sm:block">
@@ -288,7 +288,7 @@ export default function ProposalPage() {
           <div className="absolute right-10 top-10 hidden text-right text-white/85 md:block">
             <div className="serif text-[18px]">Thoughtfully planned</div>
             <div className="mt-1.5 text-[11px] uppercase tracking-[0.2em]">
-              Rusetat · Est. 2012
+              ChapTech
             </div>
           </div>
         </section>
@@ -671,10 +671,10 @@ export default function ProposalPage() {
         </section>
         <footer className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-6 text-[11px] text-slate-500 sm:flex-row">
           <span className="rounded-md bg-[#101a2d] px-1.5 py-0.5">
-            <BrandLogo className="h-[30px] w-[100px] object-contain" />
+            <BrandLogo className="h-[30px] w-[108px] object-contain" />
           </span>
           <span>
-            Rusetat Migration &amp; Travel International · Thoughtfully planned,
+            ChapTech · Thoughtfully planned,
             just for you.
           </span>
           <span>

@@ -69,9 +69,9 @@ export async function POST(request: NextRequest) {
     try {
       await sendTransactionalEmail({
         to: email,
-        subject: "Reset your Rusetat workspace password",
+        subject: "Reset your ChapTech workspace password",
         text: `Use this link within 30 minutes to reset your password: ${resetUrl.toString()}`,
-        html: `<p>Use the link below within 30 minutes to reset your Rusetat workspace password.</p><p><a href="${escapeHtml(resetUrl.toString())}">Reset password</a></p><p>If you didn’t request this, you can ignore this email.</p>`,
+        html: `<p>Use the link below within 30 minutes to reset your ChapTech workspace password.</p><p><a href="${escapeHtml(resetUrl.toString())}">Reset password</a></p><p>If you didn’t request this, you can ignore this email.</p>`,
       });
     } catch (reason) {
       console.error("Password reset email delivery failed.", reason);

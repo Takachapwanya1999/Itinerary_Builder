@@ -1,4 +1,6 @@
-# Rusetat Itinerary Builder
+# ChapTech Itinerary Builder
+
+The approved ChapTech artwork lives in [public/brand](public/brand). Use the horizontal dark-background logo for the travel workspace and proposal headers, and the standard logo on white. Preserve the artwork proportions and leave at least a quarter of the symbol height clear on each side.
 
 ## Local development
 

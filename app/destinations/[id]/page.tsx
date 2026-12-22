@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const destination = await findDestination(id);
   return {
-    title: destination ? `${destination.name} | Rusetat` : "Destination | Rusetat",
-    description: destination?.summary || "Explore a thoughtfully planned journey by Rusetat.",
+    title: destination ? `${destination.name} | ChapTech` : "Destination | ChapTech",
+    description: destination?.summary || "Explore a thoughtfully planned journey by ChapTech.",
   };
 }
 
@@ -92,7 +92,7 @@ export default async function DestinationDetailPage({ params }: Props) {
           {destination.visaNotes && <p className="mt-4 border-t border-slate-100 pt-4 text-[11px] leading-relaxed text-slate-500">{destination.visaNotes}</p>}
         </aside>
       </div>
-      <footer className="border-t border-slate-200 bg-white px-5 py-6 text-center text-[11px] text-slate-500">Rusetat Migration &amp; Travel International · Thoughtfully planned, just for you.</footer>
+      <footer className="border-t border-slate-200 bg-white px-5 py-6 text-center text-[11px] text-slate-500">ChapTech · Thoughtfully planned, just for you.</footer>
     </main>
   );
 }

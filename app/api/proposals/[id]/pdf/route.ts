@@ -20,7 +20,7 @@ export async function GET(
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition":
-        'attachment; filename="Rusetat-' +
+        'attachment; filename="ChapTech-' +
         (invoice ? "invoice" : "proposal") +
         '.pdf"',
       "Cache-Control": "private, no-store",

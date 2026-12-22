@@ -1,7 +1,9 @@
 name: Chap Travel public availability
+run-name: "Chap Travel availability · ${{ github.event_name }} · ${{ github.run_number }}"
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    # UTC, away from the top of the hour. GitHub may delay scheduled work.
+    - cron: "6,21,36,51 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
